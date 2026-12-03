@@ -33,8 +33,19 @@ Obtiene las novedades registradas para asociarlas a un período de nómina.
 | company_nit | varchar | Sí          | Identificador de la compañía               |
 | start_date  | date    | Sí          | inicio del período de nómina               |
 | end_date    | date    | Sí          | fin del período de nómina                  |
+| with_disability | boolean | No      | El motor lo envía como `with_disability=true` cuando necesita, en las novedades que nacen de una incapacidad, el tipo de incapacidad, si es inicial o prórroga y cuándo empezó. Cuando no lo necesita, no envía el parámetro |
 
 Espero recibir todas las novedades registradas entre las fechas dadas.
+
+## Cuándo hace el motor esta consulta
+
+| Momento                                   | `with_disability` | Para qué                                                                                         |
+| ----------------------------------------- | ----------------- | ------------------------------------------------------------------------------------------------ |
+| Al empezar una liquidación                | No se envía       | Vacaciones en disfrute ya asignadas a una nómina, y novedades que empezaron antes del período y les quedan días por pagar |
+| Al empezar una liquidación                | `true`            | Tipo de incapacidad, contingencia e inicio de la incapacidad de cada novedad del período          |
+| Al generar el archivo PILA                | `true`            | Tipo de incapacidad de cada novedad, para reportar la licencia de maternidad o paternidad como tal y no como incapacidad general |
+
+Si la consulta con `with_disability=true` falla, el motor sigue: en la liquidación toda incapacidad se trata como inicial, y en la PILA toda incapacidad se reporta como incapacidad general.
 
 ---
 
@@ -91,6 +102,61 @@ GET /api/v1/payroll/novelties?company_nit=1?start_date="2026-06-01"?end_date="20
       "assigned_a_payroll": true
     }
   ]
+```
+
+---
+
+# Campos de cada novedad que lee el motor
+
+Estos campos deben venir siempre en cada elemento (las fechas pueden venir en `null`): `id`, `identification_number`, `concept_name`, `amount_calculated`, `estimated_amount`, `start_date` y `end_date`.
+
+| Campo                 | Tipo             | Descripción                                                                                           |
+| --------------------- | ---------------- | ----------------------------------------------------------------------------------------------------- |
+| id                    | int              | Identificador de la novedad                                                                           |
+| identification_number | int              | Identificación del empleado                                                                           |
+| concept_name          | str              | Nombre del concepto de la novedad                                                                     |
+| concept_used_id       | int o `null`     | ID del concepto en el catálogo de nómina                                                              |
+| value                 | Decimal o `null` | Cantidad de la novedad (horas o días, según el concepto)                                              |
+| days                  | Decimal o `null` | Días de la novedad                                                                                    |
+| amount_calculated     | Decimal          | Valor que nómina asignó al liquidar la novedad                                                        |
+| calculated_amount     | Decimal o `null` | Valor calculado con que se guardó la novedad                                                          |
+| estimated_amount      | Decimal          | Valor estimado por Luciana                                                                            |
+| start_date            | date o `null`    | Fecha de inicio de la novedad                                                                         |
+| end_date              | date o `null`    | Fecha de fin de la novedad                                                                            |
+| assigned_a_payroll    | bool             | `true` si la novedad ya fue asignada a una nómina                                                     |
+| payroll_period_id     | int o `null`     | ID del período de nómina (del lado del motor) en que se liquidó la novedad. El motor lo envía a Luciana al liquidarla; `null` si no se ha liquidado |
+| disability_type       | str o `null`     | Tipo de la incapacidad de la que nace la novedad (por ejemplo `Enfermedad General`, `Licencia Materna`, `Licencia Paterna`). `null` en las demás |
+| contingency_type      | str o `null`     | `initial` (inicial) o `extension` (prórroga). `null` en las novedades que no nacen de una incapacidad  |
+| disability_id         | int o `null`     | ID de la incapacidad de la que nace la novedad. Las dos novedades de una incapacidad inicial (sus dos primeros días y el resto) traen el mismo |
+| disability_start_date | date o `null`    | Inicio de la incapacidad completa, no el de la novedad                                                |
+
+El motor ignora los campos de la respuesta que no conoce: si Luciana agrega uno nuevo, la consulta no falla.
+
+## Uso de `payroll_period_id`
+
+Una novedad ya asignada (`assigned_a_payroll` en `true`) cuyo `payroll_period_id` es el período que se está liquidando se vuelve a tener en cuenta al reprocesar ese período, igual que una novedad sin asignar.
+
+## Ejemplo de una novedad que nace de una incapacidad
+
+```json
+{
+  "id": 1005,
+  "identification_number": 1000000001,
+  "concept_name": "incapacidad",
+  "concept_used_id": 12,
+  "value": 3,
+  "days": 3,
+  "amount_calculated": 250000.00,
+  "estimated_amount": 250000.00,
+  "start_date": "2026-06-03",
+  "end_date": "2026-06-05",
+  "assigned_a_payroll": true,
+  "payroll_period_id": 35,
+  "disability_type": "Enfermedad General",
+  "contingency_type": "initial",
+  "disability_id": 310,
+  "disability_start_date": "2026-06-01"
+}
 ```
 
 ---

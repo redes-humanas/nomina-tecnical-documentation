@@ -35,12 +35,20 @@ GET /pila/tipos-planilla
   "success": true,
   "data": [
     {
-      "codigo": "1",
-      "descripcion": "Planilla ordinaria"
+      "codigo": "E",
+      "descripcion": "Empleadores/Empresas: Diseñada para que las empresas paguen los aportes de sus empleados vinculados mediante contrato laboral."
+    },
+    {
+      "codigo": "K",
+      "descripcion": "Estudiantes: Para los estudiantes en práctica que solo aportan a riesgos laborales (cotizante 23, Decreto 055 de 2015). Van aparte de la planilla de empleados."
     }
-  ]
+  ],
+  "message": "OK",
+  "error": null
 }
 ```
+
+El catálogo tiene hoy dos tipos: `E` y `K`. El `codigo` es el valor que se envía en el parámetro `form_type` de `GET /pila/generate`; cualquier otro valor se rechaza allá con `422`.
 
 ---
 

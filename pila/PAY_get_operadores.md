@@ -34,13 +34,19 @@ GET /pila/operadores
 {
   "success": true,
   "data": [
-    {
-      "codigo": "84",
-      "nombre": "PAGOSIMPLE"
-    }
-  ]
+    { "codigo": "84", "nombre": "APORTES_EN_LINEA" },
+    { "codigo": "89", "nombre": "ARUS" },
+    { "codigo": "78", "nombre": "MI_PLANILLA" },
+    { "codigo": "83", "nombre": "SOI" },
+    { "codigo": "88", "nombre": "SIMPLE" },
+    { "codigo": "90", "nombre": "A_TU_PAGO" }
+  ],
+  "message": "OK",
+  "error": null
 }
 ```
+
+El `codigo` es el valor que se envía en el parámetro `operador` de `GET /pila/generate`. El `nombre` es el identificador interno del operador, en mayúsculas y con `_`.
 
 ---
 

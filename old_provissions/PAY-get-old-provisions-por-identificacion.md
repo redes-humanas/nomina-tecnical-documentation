@@ -61,7 +61,8 @@ Este endpoint no recibe body.
         "entered_value": 150000.00,
         "status": "accrued",
         "start_date": "2026-05-01",
-        "end_date": "2026-05-31"
+        "end_date": "2026-05-31",
+        "contract_id": 68
       }
     ],
     "total": 1
@@ -72,6 +73,16 @@ Este endpoint no recibe body.
 ```
 
 Si el empleado no tiene provisiones registradas, `provisions` será una lista vacía y `total` será `0`.
+
+---
+
+# Campo `contract_id` de la respuesta
+
+| Campo        | Tipo         | Descripción                                                                                                   |
+| ------------ | ------------ | ------------------------------------------------------------------------------------------------------------- |
+| contract_id  | int o `null` | ID en Luciana del contrato al que pertenece el saldo. `null` en las provisiones cargadas sin contrato          |
+
+Al pagar provisiones antiguas el motor toma solo el saldo del contrato que se liquida; el saldo sin contrato (`null`) vale para cualquier contrato de la persona con la empresa. Ver [Crear provisión antigua](PAY-create-old-provision.md).
 
 ---
 

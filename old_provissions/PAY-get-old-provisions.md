@@ -52,7 +52,8 @@ Este endpoint no recibe body. El filtrado se realiza únicamente por la compañ�
         "entered_value": 150000.00,
         "status": "accrued",
         "start_date": "2026-05-01",
-        "end_date": "2026-05-31"
+        "end_date": "2026-05-31",
+        "contract_id": 68
       }
     ],
     "total": 1
@@ -63,6 +64,34 @@ Este endpoint no recibe body. El filtrado se realiza únicamente por la compañ�
 ```
 
 Si no existen provisiones registradas para la compañía, `provisions` será una lista vacía y `total` será `0`.
+
+---
+
+# Campo `contract_id` de la respuesta
+
+| Campo        | Tipo         | Descripción                                                                                                   |
+| ------------ | ------------ | ------------------------------------------------------------------------------------------------------------- |
+| contract_id  | int o `null` | ID en Luciana del contrato al que pertenece el saldo. `null` en las provisiones cargadas sin contrato          |
+
+Al pagar provisiones antiguas el motor toma solo el saldo del contrato que se liquida; el saldo sin contrato (`null`) vale para cualquier contrato de la persona con la empresa. Ver [Crear provisión antigua](PAY-create-old-provision.md).
+
+---
+
+# Campos que el motor guarda y no expone
+
+| Campo              | Tipo         | Descripción                                                                                                   |
+| ------------------ | ------------ | ------------------------------------------------------------------------------------------------------------- |
+| paid_in_period_id  | int o `null` | ID del período de nómina cuya liquidación pagó la provisión. No se recibe en ningún body ni se devuelve en ninguna respuesta |
+
+Cómo lo maneja el motor:
+
+| Momento                                                                 | Efecto                                                                                     |
+| ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Una liquidación paga la provisión (retiro, prima o cesantías)            | `status` pasa a `"paid"` y `paid_in_period_id` queda con el período de esa nómina           |
+| Se reliquida a la persona en ese mismo período                           | Las provisiones `"paid"` con ese `paid_in_period_id` vuelven a `"CALCULATED"` y el campo queda en `null`, antes de calcular de nuevo |
+| Provisión pagada antes de que existiera el campo                         | Una migración de datos le pone el período cuando se puede deducir de las nóminas; si no, queda en `null` |
+
+Una provisión `"paid"` con `paid_in_period_id` en `null` no se devuelve a pendiente al reliquidar.
 
 ---
 

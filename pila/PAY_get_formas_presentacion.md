@@ -35,12 +35,24 @@ GET /pila/formas-presentacion
   "success": true,
   "data": [
     {
-      "codigo": "E",
-      "descripcion": "Consolidada"
+      "codigo": "U",
+      "descripcion": "Único: Cuando el aportante no tiene más de veinte (20) sucursales, o no cuenta con sucursales en más de cinco (5) ciudades y decide presentar una sola planilla integrada."
+    },
+    {
+      "codigo": "C",
+      "descripcion": "Consolidado: Cuando el aportante tiene más de veinte (20) sucursales, o cuenta con sucursales en más de cinco (5) ciudades y presenta la información de manera consolidada."
+    },
+    {
+      "codigo": "S",
+      "descripcion": "Sucursal: Cuando se reporta información específica de una sucursal."
     }
-  ]
+  ],
+  "message": "OK",
+  "error": null
 }
 ```
+
+El `codigo` es el valor que se envía en el parámetro `presentation_form` de `GET /pila/generate`. Solo con `S` se escriben el código y el nombre de la sucursal en el encabezado del archivo.
 
 ---
 
